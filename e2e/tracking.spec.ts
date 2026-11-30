@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+test('phase 3 imports local evidence, counts once and reverses directions',async({page})=>{
+ await page.goto('/');
+ const profile={version:1,camera:'Synthetic',shapes:[{id:'l',kind:'line',name:'Test line',direction:'A/B',points:[{x:.5,y:.1},{x:.5,y:.9}]}]};
+ await page.locator('input[type=file][accept=".json"]').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(profile))});
+ const frames=[35,45,55,65].map((x,i)=>({time:i*.1,width:100,height:100,ms:0,backend:'test',boxes:[{classId:2,score:.9,x:x-10,y:40,w:20,h:20}]}));
+ const evidence={schema:2,model:'YOLOX-S COCO',filename:'synthetic.mp4',complete:true,anchor:'2026-10-31T10:27:52',factor:6,range:{from:0,to:1},frames};
+ await page.getByTestId('evidence-input').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(evidence))});
+ const panel=page.getByRole('region',{name:'Phase 3 tracking'});
+ await panel.getByLabel('Vạch đếm').selectOption('l');
+ await panel.getByLabel('Tôi xác nhận đúng camera, đúng vạch và hướng A/B theo sơ đồ').check();
+ await panel.getByRole('button',{name:'Chạy tracking từ dữ liệu nhận diện'}).click();
+ await expect(page.getByTestId('tracking-total')).toContainText('1 lượt qua vạch dự kiến');
+ await expect(page.getByTestId('tracking-total')).toContainText('A: 0 · B: 1');
+ await panel.getByLabel('Đảo hướng A/B').check();
+ await expect(page.getByTestId('tracking-total')).toHaveCount(0);
+ await panel.getByLabel('Tôi xác nhận đúng camera, đúng vạch và hướng A/B theo sơ đồ').check();
+ await panel.getByRole('button',{name:'Chạy tracking từ dữ liệu nhận diện'}).click();
+ await expect(page.getByTestId('tracking-total')).toContainText('A: 1 · B: 0');
+ const download=page.waitForEvent('download');await panel.getByRole('button',{name:'Xuất bằng chứng tracking JSON'}).click();expect((await download).suggestedFilename()).toBe('tracking-evidence.json');
+});
