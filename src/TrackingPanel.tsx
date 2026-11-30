@@ -1,15 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
 import {civil,type Shape} from './core';
 import {type TrackingFrame,type Crossing,trackVehicles} from './tracking';
+import TrafficRulesPanel from './TrafficRulesPanel';
 import {vehicleLabels} from './detector';
 type Meta={anchor:string;factor:number;range:{from:number;to:number}};
 type Result=ReturnType<typeof trackVehicles>;
-export default function TrackingPanel({frames,lines,filename,complete,meta,videoSize}:{frames:TrackingFrame[];lines:Shape[];filename:string;complete:boolean;meta:Meta|null;videoSize:{w:number;h:number}}){
+export default function TrackingPanel({frames,lines,zones,filename,complete,meta,videoSize}:{frames:TrackingFrame[];lines:Shape[];zones:Shape[];filename:string;complete:boolean;meta:Meta|null;videoSize:{w:number;h:number}}){
  const [lineId,setLineId]=useState(''),[flip,setFlip]=useState(false),[confirmed,setConfirmed]=useState(false),[result,setResult]=useState<Result|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[selected,setSelected]=useState(0),[legacy,setLegacy]=useState(false);
  const worker=useRef<Worker|null>(null);
  const line=lines.find(l=>l.id===lineId);
  const width=frames[0]?.width??(legacy?videoSize.w:0),height=frames[0]?.height??(legacy?videoSize.h:0);
- useEffect(()=>{worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');setConfirmed(false);},[frames,lines,lineId,flip,legacy,filename,meta?.anchor,meta?.factor,meta?.range.from,meta?.range.to,complete]);
+ useEffect(()=>{worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');setConfirmed(false);},[frames,lines,zones,lineId,flip,legacy,filename,meta?.anchor,meta?.factor,meta?.range.from,meta?.range.to,complete]);
  useEffect(()=>()=>worker.current?.terminate(),[]);
  const direction=(e:Crossing)=>flip?(e.direction==='A'?'B':'A'):e.direction;
  function stamp(t:number){try{return meta?new Date(civil(meta.anchor)+t*meta.factor*1000).toISOString().slice(0,23).replace('T',' '):'—';}catch{return '—';}}
@@ -28,5 +29,6 @@ export default function TrackingPanel({frames,lines,filename,complete,meta,video
  {busy&&<p role="status">Đang tracking cục bộ…</p>}{error&&<p role="alert">{error}</p>}
  {result&&<><p data-testid="tracking-total"><strong>{result.events.length} lượt qua vạch dự kiến</strong> · A: {flip?result.B:result.A} · B: {flip?result.A:result.B}</p><table><thead><tr><th>COCO (tạm)</th><th>A</th><th>B</th></tr></thead><tbody>{Object.entries(vehicleLabels).map(([id,label])=><tr key={id}><td>{label}</td>{(['A','B'] as const).map(d=><td key={d}>{result.events.filter(e=>e.classId===+id&&direction(e)===d).length}</td>)}</tr>)}</tbody></table><p className="hint">ID tạo: {result.tracksCreated} · Box loại trùng: {result.duplicates} · Khoảng mất mẫu: {result.gaps} · Timestamp lặp: {result.repeated} · ID hết hạn: {result.expired}. Không phải số lỗi đã xác minh.</p>
  {result.events.length>0&&<><label>Sự kiện kiểm tra<select value={selected} onChange={e=>setSelected(+e.target.value)}>{result.events.map((e,i)=><option key={i} value={i}>ID {e.trackId} · {direction(e)} · {stamp(e.time)} · video {e.time.toFixed(3)}s</option>)}</select></label>{event&&<p>Giao cắt nội suy từ {event.fromTime.toFixed(3)}s đến {event.toTime.toFixed(3)}s; confidence detector {(event.score*100).toFixed(1)}% (không phải độ chính xác đếm).</p>}{sample&&<svg viewBox={'0 0 '+width+' '+height} style={{width:'100%',background:'#152332'}} aria-label="Sơ đồ tracking ID, không phải ảnh bằng chứng">{line&&<line x1={line.points[0].x*width} y1={line.points[0].y*height} x2={line.points[1].x*width} y2={line.points[1].y*height} stroke="#facc15" strokeWidth={width/300}/>}{sample.tracks.map(t=><g key={t.id}><rect x={t.box.x} y={t.box.y} width={t.box.w} height={t.box.h} fill="none" stroke={t.id===event?.trackId?'#facc15':'#6ee7b7'} strokeWidth={width/500}/><text x={t.box.x} y={Math.max(width/75,t.box.y)} fontSize={width/75} fill="white">ID {t.id}</text></g>)}</svg>}</>}</>}
+ {result&&line&&<TrafficRulesPanel tracking={result} zones={zones} line={line} meta={meta} width={width} height={height} filename={filename} flip={flip} complete={complete}/>}
  </section>;
 }
