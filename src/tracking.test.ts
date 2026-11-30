@@ -1,0 +1,20 @@
+import {describe,it,expect} from 'vitest';
+import {trackVehicles,deduplicate} from './tracking';
+import type {Shape} from './core';
+const line:Shape={id:'l',name:'line',kind:'line',direction:'A/B',points:[{x:.5,y:.1},{x:.5,y:.9}]};
+const box=(x:number,y=40,score=.8,classId=2)=>({x:x-10,y,w:20,h:20,score,classId});
+const frame=(time:number,...boxes:ReturnType<typeof box>[])=>({time,boxes,ms:0,backend:'test',width:100,height:100});
+const run=(frames:ReturnType<typeof frame>[])=>trackVehicles(frames,line,100,100);
+describe('Phase 3 synthetic tracking (not survey ground truth)',()=>{
+ it('counts one ID once across jitter and return',()=>{const r=run([frame(0,box(35)),frame(.1,box(45)),frame(.2,box(55)),frame(.3,box(52)),frame(.4,box(48)),frame(.5,box(44))]);expect(r.events).toHaveLength(1);expect(r.A).toBe(0);expect(r.B).toBe(1);});
+ it('counts two opposite directions',()=>{const r=run([frame(0,box(35,20),box(65,65)),frame(.1,box(45,20),box(55,65)),frame(.2,box(55,20),box(45,65))]);expect([r.A,r.B]).toEqual([1,1]);});
+ it('ignores crossing extension outside finite line',()=>expect(run([frame(0,box(45,75)),frame(.1,box(55,75))]).events).toHaveLength(0));
+ it('reuses low confidence for confirmed track, never spawns low only',()=>{const r=run([frame(0,box(35)),frame(.1,box(45)),frame(.2,box(55,40,.15),box(80,10,.15))]);expect(r.tracksCreated).toBe(1);expect(r.events).toHaveLength(1);});
+ it('does not bridge a long gap',()=>expect(run([frame(0,box(45)),frame(1,box(55))]).events).toHaveLength(0));
+ it('removes identical cross-class boxes',()=>expect(deduplicate([box(45),box(45,40,.5,7)])).toHaveLength(1));
+ it('rejects reverse timestamps',()=>expect(()=>run([frame(1,box(45)),frame(0,box(55))])).toThrow());
+ it('skips identical timestamps',()=>{const r=run([frame(0,box(45)),frame(0,box(55)),frame(.1,box(55))]);expect(r.repeated).toBe(1);expect(r.events).toHaveLength(1);});
+ it('rejects mismatched dimensions',()=>expect(()=>trackVehicles([frame(0,box(45))],line,200,100)).toThrow());
+ it('recovers short missing detection',()=>expect(run([frame(0,box(30)),frame(.1,box(40)),frame(.2),frame(.3,box(60))]).events).toHaveLength(1));
+ it('no count when stationary or merely touching line',()=>expect(run([frame(0,box(45)),frame(.1,box(50)),frame(.2,box(45))]).events).toHaveLength(0));
+});
