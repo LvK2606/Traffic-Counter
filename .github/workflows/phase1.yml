@@ -19,6 +19,12 @@ jobs:
       - run: ffmpeg -y -f lavfi -i testsrc2=size=320x180:rate=30 -t 4 -c:v libvpx -pix_fmt yuv420p e2e/fixture.webm
       - run: |
           ffmpeg -y -f lavfi -i color=c=black:s=640x360:r=1 -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='2026/10/31 10\\:27\\:52':fontsize=22:fontcolor=white:x=8:y=h-th-8" -t 600 -c:v libvpx -deadline realtime -cpu-used 8 -pix_fmt yuv420p e2e/RV00092-202610311027-202610311127_0030_x6.webm
+      - name: Download pinned public research model and upstream demo photo
+        run: |
+          curl --fail --location --retry 3 --max-time 180 -o e2e/yolox_s.onnx https://huggingface.co/Heliosoph/yolox-onnx/resolve/main/yolox_s.onnx
+          echo "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063  e2e/yolox_s.onnx" | sha256sum -c -
+          curl --fail --location --retry 3 -o e2e/dog.jpg https://raw.githubusercontent.com/Megvii-BaseDetection/YOLOX/main/assets/dog.jpg
+          ffmpeg -y -loop 1 -i e2e/dog.jpg -t 4 -c:v libvpx -pix_fmt yuv420p e2e/ai-demo.webm
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: always()

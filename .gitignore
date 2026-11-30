@@ -11,3 +11,6 @@ playwright-report/
 *.onnx
 
 public/ocr/
+
+public/ort/
+e2e/dog.jpg
