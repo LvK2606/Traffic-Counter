@@ -1,4 +1,4 @@
-# Traffic Counter AI — v0.1.2 / Phase 1
+# Traffic Counter AI — v0.1.3 / Phase 1
 
 Local-first survey workstation. React + TypeScript + Vite, native HTML video and SVG geometry editor. No AI counts yet, no uploaded company footage, no backend.
 
@@ -10,7 +10,7 @@ For browser QA, generate the synthetic WebM fixture using the ffmpeg command in 
 - Local video selection (multiple files), metadata, playback, seek, independent playback speed.
 - Two-point counting lines with direction labels; polygon regions for main road, branch, inclusion, exclusion, merge and split.
 - Normalized geometry, local camera profiles, JSON import/export.
-- Manual camera timestamp and file speed calibration; survey range mapping, no OCR yet.
+- Manual camera timestamp and file speed calibration; survey range mapping and assisted local clock OCR.
 - Responsive workspace; empty TTS results until actual AI exists.
 
 ## QA status
@@ -21,3 +21,6 @@ Video is read via object URL and is not uploaded. Camera configuration is saved 
 
 ## v0.1.2 Android file picker
 Default native input has no accept or multiple filters; optional media-library input preserves multi-file selection. File names, generic MIME types, empty files and decoder errors are handled locally. OS file-provider visibility is outside the site's control. Physical Android verification remains pending.
+
+## v0.1.3
+Filename metadata is a provisional estimate (minute precision); explicit seconds field and quarter-hour slots. OCR reads the lower-left crop of the current paused frame using self-hosted Tesseract.js assets, with user confirmation. No automatic claim of OCR accuracy; no video sent to servers. OCR requires compatible camera layout and an initial download of static model assets.

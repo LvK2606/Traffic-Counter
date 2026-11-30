@@ -9,3 +9,5 @@ playwright-report/
 *.avi
 *.mkv
 *.onnx
+
+public/ocr/
