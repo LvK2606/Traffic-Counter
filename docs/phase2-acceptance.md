@@ -4,3 +4,6 @@ Sources: https://github.com/Megvii-BaseDetection/YOLOX/tree/main/demo/ONNXRuntim
 RTMDet and RF-DETR remain comparison candidates. Tiled inference is experimental; assess far-lane recall on annotated RV00092 frames. No TTS mapping, counting or tracking. Browser seeks are samples, not guaranteed exact decoded frame indexes. JSON evidence includes sample times and boxes, not independent validation.
 Vercel Hobby non-commercial only: https://vercel.com/legal/terms. Do not publish or upload RV00092 to GitHub/hosting.
 Acceptance gates: regression CI, model hash and real inference, frame-level ground truth, far-lane recall comparison, device benchmark, real video and post-deploy checks. No accuracy claim until independent annotations.
+
+## v0.2.1-dev — pending CI and RV00092
+Evidence schema 2 adds requested and browser-reported timestamps, source dimensions, survey time (ISO UTC based on browser interpretation of camera anchor), inference metrics and optional final-frame PNG export. UI shows sampling rate relative to survey time; x6 at 30 samples/video second is 5 samples/survey second. Full and tiled public-photo inference tests are separate; neither measures far-lane recall on RV00092. No real survey video or frames are committed/uploaded. No Phase 3 until real-video validation.

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
-test('real YOLOX-S WASM inference with upstream photo, no video upload',async({page})=>{
+for(const tiled of [false,true]) test('real YOLOX-S WASM inference with upstream photo, no video upload — '+(tiled?'tiled':'full'),async({page})=>{
  test.setTimeout(240000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  const outbound:string[]=[];page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:4173/'))outbound.push(r.url());});
@@ -13,16 +13,18 @@ test('real YOLOX-S WASM inference with upstream photo, no video upload',async({p
  const panel=page.locator('.detection');
  await panel.getByLabel('Backend').selectOption('wasm');
  await panel.getByLabel('Số mẫu / giây video').selectOption('1');
+ if(tiled)await panel.getByLabel('Quét 4 ô chồng lấn + toàn cảnh').check();
  await page.getByTestId('model-input').setInputFiles('e2e/yolox_s.onnx');
  await panel.getByRole('button',{name:'Bắt đầu nhận diện AI'}).click();
  await expect(page.getByTestId('ai-status')).toHaveText('Hoàn tất lấy mẫu nhận diện — chưa đếm xe',{timeout:180000});
  await expect(page.getByTestId('ai-progress')).toContainText('2/2 mẫu');
  const downloadPromise=page.waitForEvent('download');
  await panel.getByRole('button',{name:'Xuất bằng chứng JSON'}).click();
- const download=await downloadPromise;await download.saveAs('test-results/ai-demo-evidence.json');
+ const download=await downloadPromise;await download.saveAs('test-results/ai-demo-'+(tiled?'tiled':'full')+'-evidence.json');
  const evidence=JSON.parse(await readFile('test-results/ai-demo-evidence.json','utf8'));
- expect(evidence.complete).toBe(true);expect(evidence.frames).toHaveLength(2);
- for(const f of evidence.frames){expect(f.backend).toBe('wasm');expect(f.time).toBeGreaterThanOrEqual(1);expect(f.time).toBeLessThan(3);expect(f.boxes.some((b:{classId:number;score:number})=>[1,2,7].includes(b.classId)&&b.score>=.3)).toBe(true);}
+ expect(evidence.schema).toBe(2);expect(evidence.tiled).toBe(tiled);expect(evidence.metrics.samples).toBe(2);expect(evidence.complete).toBe(true);expect(evidence.frames).toHaveLength(2);
+ for(const f of evidence.frames){expect(f.backend).toBe('wasm');expect(f.width).toBeGreaterThan(0);expect(f.height).toBeGreaterThan(0);expect(f.requestedTime).toBeGreaterThanOrEqual(1);expect(f.surveyTime).not.toBeNull();expect(f.time).toBeGreaterThanOrEqual(1);expect(f.time).toBeLessThan(3);expect(f.boxes.some((b:{classId:number;score:number})=>[1,2,7].includes(b.classId)&&b.score>=.3)).toBe(true);}
  expect(outbound).toEqual([]);expect(errors).toEqual([]);
- await page.screenshot({path:'test-results/ai-demo.png',fullPage:true});
+ const imgPromise=page.waitForEvent('download');await panel.getByRole('button',{name:'Lưu ảnh khung cuối'}).click();const img=await imgPromise;await img.saveAs('test-results/ai-demo-'+(tiled?'tiled':'full')+'-frame.png');
+ await page.screenshot({path:'test-results/ai-demo-'+(tiled?'tiled':'full')+'.png',fullPage:true});
 });
