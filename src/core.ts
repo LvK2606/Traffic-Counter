@@ -29,3 +29,18 @@ export function parseVideoName(name:string){const m=/^([A-Z0-9]+)-(\d{12})-(\d{1
 export function quarterSlots(anchor:string,factor:number,duration:number){if(!anchor||!Number.isFinite(factor)||factor<=0||!Number.isFinite(duration)||duration<=0)return [];try{const a=civil(anchor),b=a+factor*duration*1000;const slots:{start:string;end:string}[]=[];for(let t=Math.ceil(a/900000)*900000;t+900000<=b+0.001&&slots.length<2000;t+=900000)slots.push({start:new Date(t).toISOString().slice(0,19),end:new Date(t+900000).toISOString().slice(0,19)});return slots;}catch{return [];}}
 export function parseClockText(text:string){const m=/(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\s*(\d{1,2})\s*:\s*(\d{2})\s*:\s*(\d{2})/.exec(text);if(!m)return null;const s=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')+'T'+m[4].padStart(2,'0')+':'+m[5]+':'+m[6];try{civil(s);return s;}catch{return null;}}
 export function clockAnchor(overlay:string,offset:number,factor:number){if(!Number.isFinite(offset)||offset<0||!Number.isFinite(factor)||factor<=0)throw Error('Thông số hiệu chỉnh không hợp lệ');return new Date(civil(overlay)-Math.round(offset*factor)*1000).toISOString().slice(0,19);}
+
+// Resolve a wall-clock selection in the camera's civil calendar, never the device calendar.
+export function surveyClockDate(anchor:string,clock:string,factor:number,duration:number,notBefore?:string):string {
+ if(!anchor||!clock)return '';
+ if(!/^\d{2}:\d{2}(:\d{2})?$/.test(clock))return '';
+ const day=anchor.slice(0,10), value=day+'T'+(clock.length===5?clock+':00':clock);
+ try{const a=civil(anchor),t=civil(value),limit=a+factor*duration*1000;
+ const earliest=notBefore?Math.max(a,civil(notBefore)):a;
+ const days=Math.max(0,Math.ceil((earliest-t)/86400000));
+ const candidate=t+days*86400000;
+ // Only roll to a later date when that occurrence actually lies inside the footage.
+ if(Number.isFinite(limit)&&factor>0&&duration>0&&candidate<=limit+0.001)return new Date(candidate).toISOString().slice(0,19);
+ return value;
+ }catch{return '';}
+}

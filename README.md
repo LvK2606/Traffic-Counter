@@ -1,4 +1,4 @@
-# Traffic Counter AI — v0.1.3 / Phase 1
+# Traffic Counter AI — v0.1.4 / Phase 1
 
 Local-first survey workstation. React + TypeScript + Vite, native HTML video and SVG geometry editor. No AI counts yet, no uploaded company footage, no backend.
 
@@ -24,3 +24,6 @@ Default native input has no accept or multiple filters; optional media-library i
 
 ## v0.1.3
 Filename metadata is a provisional estimate (minute precision); explicit seconds field and quarter-hour slots. OCR reads the lower-left crop of the current paused frame using self-hosted Tesseract.js assets, with user confirmation. No automatic claim of OCR accuracy; no video sent to servers. OCR requires compatible camera layout and an initial download of static model assets.
+
+## v0.1.4
+Survey start/end use native time-only controls. Dates are resolved from the calibrated video clock and displayed beside each field. For footage spanning midnight, the earliest valid occurrence is used, with the end resolved relative to the start. Out-of-range inputs remain invalid. For recordings spanning multiple days, use the dated quarter-hour list to choose a later occurrence. No device calendar dependency.
