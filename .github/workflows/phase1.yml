@@ -17,6 +17,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffmpeg -y -f lavfi -i testsrc2=size=320x180:rate=30 -t 4 -c:v libvpx -pix_fmt yuv420p e2e/fixture.webm
+      - run: |
+          ffmpeg -y -f lavfi -i color=c=black:s=640x360:r=1 -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='2026/10/31 10\\:27\\:52':fontsize=22:fontcolor=white:x=8:y=h-th-8" -t 600 -c:v libvpx -deadline realtime -cpu-used 8 -pix_fmt yuv420p e2e/RV00092-202610311027-202610311127_0030_x6.webm
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: always()
