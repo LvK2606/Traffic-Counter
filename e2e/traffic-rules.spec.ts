@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+test('phase 4 replays local evidence and excludes merge',async({page})=>{
+ await page.goto('/');
+ const zone=(kind:string,x1:number,x2:number,y1:number,y2:number)=>({id:kind,kind,name:kind,direction:'A/B',points:[{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}]});
+ const profile={version:1,camera:'Synthetic',shapes:[{id:'l',kind:'line',name:'Test line',direction:'A/B',points:[{x:.5,y:.1},{x:.5,y:.9}]},zone('main',0,.39,0,1),zone('branch',.61,1,0,1),zone('merge',.4,.6,0,.49),zone('split',.4,.6,.51,1)]};
+ await page.locator('input[type=file][accept=".json"]').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(profile))});
+ const frames=[80,70,60,50,40,30,20].map((x,i)=>({time:i*.1,width:100,height:100,ms:0,backend:'test',boxes:[{classId:2,score:.9,x:x-10,y:10,w:20,h:20}]}));
+ const evidence={schema:2,model:'YOLOX-S COCO',filename:'synthetic.mp4',complete:true,anchor:'2026-10-31T10:27:52',factor:6,range:{from:0,to:1},frames};
+ await page.getByTestId('evidence-input').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(evidence))});
+ const p3=page.getByRole('region',{name:'Phase 3 tracking'});
+ await p3.getByLabel('Vạch đếm').selectOption('l');
+ await p3.getByLabel('Tôi xác nhận đúng camera, đúng vạch và hướng A/B theo sơ đồ').check();
+ await p3.getByRole('button',{name:'Chạy tracking từ dữ liệu nhận diện'}).click();
+ await expect(page.getByTestId('tracking-total')).toContainText('1 lượt qua vạch dự kiến');
+ const p4=page.getByRole('region',{name:'Phase 4 traffic rules'});
+ await p4.getByLabel('Hướng xe tách làn không qua vạch').selectOption('A');
+ await p4.getByLabel('Tôi xác nhận vùng, giờ camera và hướng tách làn đúng với video').check();
+ await expect(page.getByTestId('rules-total')).toContainText('0 xe dự kiến sau quy tắc');
+ await expect(page.getByTestId('rules-total')).toContainText('Loại: 1');
+ await expect(p4.getByText('Nhập làn',{exact:true})).toBeVisible();
+ const download=page.waitForEvent('download');await p4.getByRole('button',{name:'Xuất bằng chứng quy tắc JSON'}).click();expect((await download).suggestedFilename()).toBe('traffic-rules-evidence.json');
+});
