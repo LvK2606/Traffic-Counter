@@ -7,3 +7,6 @@ Acceptance gates: regression CI, model hash and real inference, frame-level grou
 
 ## v0.2.1-dev — pending CI and RV00092
 Evidence schema 2 adds requested and browser-reported timestamps, source dimensions, survey time (camera civil time, timezone-independent, without UTC suffix), inference metrics and optional final-frame PNG export. UI shows sampling rate relative to survey time; x6 at 30 samples/video second is 5 samples/survey second. Full and tiled public-photo inference tests are separate; neither measures far-lane recall on RV00092. No real survey video or frames are committed/uploaded. No Phase 3 until real-video validation.
+
+## v0.2.2-dev
+Local COCO observation summary and schema 1/2 evidence re-import, with duplicate-box diagnostics and regression tests. No user evidence uploaded or committed. Fix v0.2.1 E2E read path mismatch. No unique vehicle counts or TTS mapping; Phase 3 remains separate.

@@ -21,10 +21,13 @@ for(const tiled of [false,true]) test('real YOLOX-S WASM inference with upstream
  const downloadPromise=page.waitForEvent('download');
  await panel.getByRole('button',{name:'Xuất bằng chứng JSON'}).click();
  const download=await downloadPromise;await download.saveAs('test-results/ai-demo-'+(tiled?'tiled':'full')+'-evidence.json');
- const evidence=JSON.parse(await readFile('test-results/ai-demo-evidence.json','utf8'));
+ const evidence=JSON.parse(await readFile('test-results/ai-demo-'+(tiled?'tiled':'full')+'-evidence.json','utf8'));
  expect(evidence.schema).toBe(2);expect(evidence.tiled).toBe(tiled);expect(evidence.metrics.samples).toBe(2);expect(evidence.complete).toBe(true);expect(evidence.frames).toHaveLength(2);
  for(const f of evidence.frames){expect(f.backend).toBe('wasm');expect(f.width).toBeGreaterThan(0);expect(f.height).toBeGreaterThan(0);expect(f.requestedTime).toBeGreaterThanOrEqual(1);expect(f.surveyTime).toBe('2026-10-31T10:00:0'+f.time.toFixed(3));expect(f.time).toBeGreaterThanOrEqual(1);expect(f.time).toBeLessThan(3);expect(f.boxes.some((b:{classId:number;score:number})=>[1,2,7].includes(b.classId)&&b.score>=.3)).toBe(true);}
  expect(outbound).toEqual([]);expect(errors).toEqual([]);
+ await expect(panel.getByTestId('detection-summary-total')).toContainText('2 mẫu');
+ await panel.getByTestId('evidence-input').setInputFiles('test-results/ai-demo-'+(tiled?'tiled':'full')+'-evidence.json');
+ await expect(panel.getByText('Tệp đã nhập:',{exact:false})).toBeVisible();
  const imgPromise=page.waitForEvent('download');await panel.getByRole('button',{name:'Lưu ảnh khung cuối'}).click();const img=await imgPromise;await img.saveAs('test-results/ai-demo-'+(tiled?'tiled':'full')+'-frame.png');
  await page.screenshot({path:'test-results/ai-demo-'+(tiled?'tiled':'full')+'.png',fullPage:true});
 });
