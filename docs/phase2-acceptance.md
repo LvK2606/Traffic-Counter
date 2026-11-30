@@ -1,0 +1,6 @@
+# Phase 2 v0.2.0-dev — NOT ACCEPTED
+Baseline YOLOX-S official ONNX mirrored by Heliosoph, SHA-256 pinned. Official demo uses OpenCV BGR, raw 0–255, upper-left letterbox, raw grid decode and objectness × class probability. Source Apache-2.0; mirror claims Apache-2.0 for weights, upstream checkpoint rights not independently resolved (issue #1915). No redistribution of weights by this repo; research only until resolved. COCO dataset individual image rights separate.
+Sources: https://github.com/Megvii-BaseDetection/YOLOX/tree/main/demo/ONNXRuntime ; https://huggingface.co/Heliosoph/yolox-onnx ; https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html
+RTMDet and RF-DETR remain comparison candidates. Tiled inference is experimental; assess far-lane recall on annotated RV00092 frames. No TTS mapping, counting or tracking. Browser seeks are samples, not guaranteed exact decoded frame indexes. JSON evidence includes sample times and boxes, not independent validation.
+Vercel Hobby non-commercial only: https://vercel.com/legal/terms. Do not publish or upload RV00092 to GitHub/hosting.
+Acceptance gates: regression CI, model hash and real inference, frame-level ground truth, far-lane recall comparison, device benchmark, real video and post-deploy checks. No accuracy claim until independent annotations.
