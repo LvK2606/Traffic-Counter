@@ -1,3 +1,20 @@
-# Traffic Counter AI
+# Traffic Counter AI — v0.1.0 / Phase 1
 
-Phase 1 — local-first video survey workstation. No AI counts yet. No company footage in this repository.
+Local-first survey workstation. React + TypeScript + Vite, native HTML video and SVG geometry editor. No AI counts yet, no uploaded company footage, no backend.
+
+## Run
+Node 22: npm install; npm run dev. npm test; npm run build; npm run preview.
+For browser QA, generate the synthetic WebM fixture using the ffmpeg command in .github/workflows/phase1.yml, install Playwright Chromium and run npm run e2e.
+
+## Implemented scope
+- Local video selection (multiple files), metadata, playback, seek, independent playback speed.
+- Two-point counting lines with direction labels; polygon regions for main road, branch, inclusion, exclusion, merge and split.
+- Normalized geometry, local camera profiles, JSON import/export.
+- Manual camera timestamp and file speed calibration; survey range mapping, no OCR yet.
+- Responsive workspace; empty TTS results until actual AI exists.
+
+## QA status
+Implementation candidate only. CI and browser tests must be confirmed by actual runs. Synthetic fixture is for UI/geometry only, never accuracy. RV00092 real-video test, company classification rules, ground truth, and physical mobile device checks are pending. No phase advancement before acceptance.
+
+## Data and limits
+Video is read via object URL and is not uploaded. Camera configuration is saved locally, not video. Switching video resets the time calibration. Browser codec support varies. Queue is file navigation, not an AI processing queue. Native video used for Phase 1; frame extraction/worker inference in Phase 2. Drawing stores direction text, not yet an executable crossing rule. No claim of 99% accuracy. Do not commit company video or labels without permission.

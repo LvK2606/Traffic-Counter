@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env*
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.onnx
