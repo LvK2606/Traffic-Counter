@@ -1,4 +1,4 @@
-# Traffic Counter AI — v0.1.0 / Phase 1
+# Traffic Counter AI — v0.1.2 / Phase 1
 
 Local-first survey workstation. React + TypeScript + Vite, native HTML video and SVG geometry editor. No AI counts yet, no uploaded company footage, no backend.
 
@@ -18,3 +18,6 @@ Implementation candidate only. CI and browser tests must be confirmed by actual 
 
 ## Data and limits
 Video is read via object URL and is not uploaded. Camera configuration is saved locally, not video. Switching video resets the time calibration. Browser codec support varies. Queue is file navigation, not an AI processing queue. Native video used for Phase 1; frame extraction/worker inference in Phase 2. Drawing stores direction text, not yet an executable crossing rule. No claim of 99% accuracy. Do not commit company video or labels without permission.
+
+## v0.1.2 Android file picker
+Default native input has no accept or multiple filters; optional media-library input preserves multi-file selection. File names, generic MIME types, empty files and decoder errors are handled locally. OS file-provider visibility is outside the site's control. Physical Android verification remains pending.
