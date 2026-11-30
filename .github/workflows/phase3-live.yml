@@ -1,0 +1,34 @@
+name: Phase 3 Live QA
+on:
+  push:
+    branches: ['qa/phase3-live']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production HTML and deployed tracking asset
+        run: |
+          curl --fail --location --max-time 30 -o /tmp/traffic-index.html https://traffic-counter-chi.vercel.app/
+          grep -F 'index-6TA-B29N.js' /tmp/traffic-index.html
+          curl --fail --location --max-time 30 -o /tmp/tracking-worker.js https://traffic-counter-chi.vercel.app/assets/tracking.worker-S8mGLesc.js
+          test -s /tmp/tracking-worker.js
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Run actual production browser test
+        run: |
+          printf '%s\n' "import {defineConfig} from '@playwright/test';export default defineConfig({testDir:'./e2e',use:{baseURL:'https://traffic-counter-chi.vercel.app',trace:'retain-on-failure'},retries:0});" > playwright.live.config.ts
+          npx playwright test tracking.spec.ts --config=playwright.live.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase3-live-evidence
+          path: test-results/
+          if-no-files-found: ignore
